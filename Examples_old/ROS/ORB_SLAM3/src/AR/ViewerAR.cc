@@ -36,9 +36,9 @@ cv::Mat ExpSO3(const float &x, const float &y, const float &z)
     cv::Mat I = cv::Mat::eye(3,3,CV_32F);
     const float d2 = x*x+y*y+z*z;
     const float d = sqrt(d2);
-    cv::Mat W = (cv::Mat_<float>(3,3) << 0, -z, y,
+    cv::Mat W = cv::Mat(cv::Matx33f(0, -z, y,
                  z, 0, -x,
-                 -y,  x, 0);
+                 -y,  x, 0));
     if(d<eps)
         return (I + W + 0.5f*W*W);
     else
@@ -563,9 +563,9 @@ void Plane::Recompute()
     const float ny = b*f;
     const float nz = c*f;
 
-    n = (cv::Mat_<float>(3,1)<<nx,ny,nz);
+    n = cv::Mat(cv::Vec3f(nx,ny,nz));
 
-    cv::Mat up = (cv::Mat_<float>(3,1) << 0.0f, 1.0f, 0.0f);
+    cv::Mat up = cv::Mat(cv::Vec3f(0.0f, 1.0f, 0.0f));
 
     cv::Mat v = up.cross(n);
     const float sa = cv::norm(v);
@@ -601,10 +601,10 @@ void Plane::Recompute()
 
 Plane::Plane(const float &nx, const float &ny, const float &nz, const float &ox, const float &oy, const float &oz)
 {
-    n = (cv::Mat_<float>(3,1)<<nx,ny,nz);
-    o = (cv::Mat_<float>(3,1)<<ox,oy,oz);
+    n = cv::Mat(cv::Vec3f(nx,ny,nz));
+    o = cv::Mat(cv::Vec3f(ox,oy,oz));
 
-    cv::Mat up = (cv::Mat_<float>(3,1) << 0.0f, 1.0f, 0.0f);
+    cv::Mat up = cv::Mat(cv::Vec3f(0.0f, 1.0f, 0.0f));
 
     cv::Mat v = up.cross(n);
     const float s = cv::norm(v);

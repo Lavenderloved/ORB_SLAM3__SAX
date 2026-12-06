@@ -1,4 +1,4 @@
-find_package(OpenCV 4.4 REQUIRED CONFIG COMPONENTS imgcodecs)
+find_package(OpenCV 5 REQUIRED CONFIG COMPONENTS imgcodecs)
 
 set(dataset_examples
     RGB-D/rgbd_tum.cc
@@ -49,7 +49,7 @@ function(add_slam_examples directory suffix)
             )
         else()
             target_link_libraries(${target} PRIVATE
-                ORB_SLAM3 opencv_calib3d opencv_highgui opencv_imgcodecs Threads::Threads
+                ORB_SLAM3 opencv_calib opencv_highgui opencv_imgcodecs Threads::Threads
             )
             # Select the standard steady_clock branch in the example sources.
             target_compile_definitions(${target} PRIVATE COMPILEDWITHC11)

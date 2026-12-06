@@ -5,7 +5,7 @@ include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
 
 if(NOT TARGET Eigen3::Eigen)
-  find_package(Eigen3 3.3 REQUIRED CONFIG)
+  find_package(Eigen3 5 REQUIRED CONFIG)
 endif()
 
 # Define interface library target

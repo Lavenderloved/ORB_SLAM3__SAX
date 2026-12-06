@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(DBoW2 LANGUAGES CXX)
 
 if(NOT TARGET opencv_core)
-    find_package(OpenCV 4.4 REQUIRED CONFIG COMPONENTS core)
+    find_package(OpenCV 5 REQUIRED CONFIG COMPONENTS core)
 endif()
 
 if(NOT TARGET Boost::serialization)

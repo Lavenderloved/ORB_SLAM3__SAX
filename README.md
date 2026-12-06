@@ -57,13 +57,20 @@ We have tested the library in **Ubuntu 16.04** and **18.04**, but it should be e
 CMake 3.24 or newer and a C++17 compiler are required.
 
 ## Pangolin
-We use [Pangolin](https://github.com/stevenlovegrove/Pangolin) for visualization and user interface. Dowload and install instructions can be found at: https://github.com/stevenlovegrove/Pangolin.
+The viewer uses [Pangolin v0.9.6](https://github.com/stevenlovegrove/Pangolin/releases/tag/v0.9.6).
+CMake builds it from the `Thirdparty/Pangolin` submodule. Install OpenGL development
+dependencies for your platform, including GLEW on macOS or EGL and libepoxy on Linux.
 
 ## OpenCV
-We use [OpenCV](http://opencv.org) to manipulate images and features. Dowload and install instructions can be found at: http://opencv.org. **OpenCV 4.4 or newer is required.**
+We use [OpenCV](https://opencv.org) for image processing and features. This branch
+requires OpenCV 5. If multiple versions are installed, set `OpenCV_DIR` to the
+directory containing the OpenCV 5 `OpenCVConfig.cmake` when configuring a new
+build directory.
 
 ## Eigen3
-ORB-SLAM3, g2o, and Sophus use the same Eigen3 package. **Eigen 3.3 or newer in the 3.x series is required.**
+This branch requires Eigen 5. ORB-SLAM3, g2o, and Sophus share the
+`Eigen3::Eigen` target with Pangolin. Use a fresh build directory when switching
+Eigen versions.
 
 ## Boost and OpenSSL
 Install Boost.Serialization and OpenSSL (libcrypto), including their development headers.
@@ -84,9 +91,9 @@ We provide some examples to process input of a monocular, monocular-inertial, st
 
 # 3. Building ORB-SLAM3 library and examples
 
-Clone the repository:
+From an existing checkout, initialize the Pangolin submodule:
 ```
-git clone https://github.com/UZ-SLAMLab/ORB_SLAM3.git ORB_SLAM3
+git submodule update --init Thirdparty/Pangolin
 ```
 
 From the repository root, configure and build with CMake:

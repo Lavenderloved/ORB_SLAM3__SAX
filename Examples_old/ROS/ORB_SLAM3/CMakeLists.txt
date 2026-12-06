@@ -8,7 +8,7 @@ endif()
 
 set(ORB_SLAM3_BUILD_EXAMPLES OFF)
 set(ORB_SLAM3_BUILD_OLD_EXAMPLES OFF)
-find_package(OpenCV 4.4 REQUIRED CONFIG COMPONENTS calib3d highgui)
+find_package(OpenCV 5 REQUIRED CONFIG COMPONENTS calib highgui)
 find_package(Threads REQUIRED)
 add_subdirectory(../../.. orb_slam3 EXCLUDE_FROM_ALL)
 
@@ -42,7 +42,7 @@ src/ros_stereo.cc
 )
 
 target_link_libraries(Stereo
-ORB_SLAM3 opencv_calib3d
+ORB_SLAM3 opencv_calib
 )
 
 # Node for RGB-D camera
@@ -69,5 +69,5 @@ src/ros_stereo_inertial.cc
 )
 
 target_link_libraries(Stereo_Inertial
-ORB_SLAM3 opencv_calib3d Threads::Threads
+ORB_SLAM3 opencv_calib Threads::Threads
 )

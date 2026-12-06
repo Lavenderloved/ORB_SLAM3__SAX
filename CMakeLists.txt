@@ -11,20 +11,32 @@ option(ORB_SLAM3_BUILD_EXAMPLES "Build current examples" ON)
 option(ORB_SLAM3_BUILD_OLD_EXAMPLES "Build legacy dataset and camera examples" OFF)
 option(ORB_SLAM3_WITH_REALSENSE "Build RealSense examples for enabled example sets" OFF)
 
-find_package(OpenCV 4.4 REQUIRED CONFIG COMPONENTS core imgproc calib3d features2d highgui)
-find_package(Eigen3 3.3 REQUIRED CONFIG)
-find_package(Pangolin REQUIRED CONFIG)
+find_package(OpenCV 5 REQUIRED CONFIG COMPONENTS core imgproc calib features highgui)
+find_package(Eigen3 5 REQUIRED CONFIG)
 find_package(Boost REQUIRED CONFIG COMPONENTS serialization)
 find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 find_package(Threads REQUIRED)
 
-if(TARGET pango_display)
-    set(orb_slam3_pangolin_target pango_display)
-elseif(TARGET pangolin)
-    set(orb_slam3_pangolin_target pangolin)
-else()
-    message(FATAL_ERROR "Pangolin must export the pango_display or pangolin target.")
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Thirdparty/Pangolin/CMakeLists.txt")
+    message(FATAL_ERROR "Initialize Pangolin with: git submodule update --init Thirdparty/Pangolin")
 endif()
+
+function(add_bundled_pangolin)
+    set(BUILD_EXAMPLES OFF)
+    set(BUILD_TOOLS OFF)
+    set(BUILD_TESTS OFF)
+    set(BUILD_ASAN OFF)
+    set(BUILD_SHARED_LIBS ON)
+    set(BUILD_PANGOLIN_PYTHON OFF)
+    set(BUILD_PANGOLIN_FFMPEG OFF)
+    add_subdirectory(Thirdparty/Pangolin EXCLUDE_FROM_ALL)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+        # Pangolin v0.9.6 ignores a nodiscard result in its video output driver.
+        target_compile_options(pango_video PRIVATE -Wno-error=unused-result)
+    endif()
+endfunction()
+
+add_bundled_pangolin()
 
 add_subdirectory(Thirdparty/DBoW2)
 add_subdirectory(Thirdparty/g2o)
@@ -99,10 +111,10 @@ target_include_directories(ORB_SLAM3 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include/CameraModels
 )
 target_link_libraries(ORB_SLAM3
-    PUBLIC opencv_core opencv_imgproc opencv_features2d
-           Eigen3::Eigen ${orb_slam3_pangolin_target}
+    PUBLIC opencv_core opencv_imgproc opencv_features
+           Eigen3::Eigen pango_display pango_plot pango_video
            DBoW2 g2o Sophus::Sophus Boost::serialization
-    PRIVATE opencv_calib3d opencv_highgui OpenSSL::Crypto Threads::Threads
+    PRIVATE opencv_calib opencv_highgui OpenSSL::Crypto Threads::Threads
 )
 
 if(ORB_SLAM3_BUILD_EXAMPLES OR ORB_SLAM3_BUILD_OLD_EXAMPLES)

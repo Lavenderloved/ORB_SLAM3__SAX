@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(g2o LANGUAGES C CXX)
 
 if(NOT TARGET Eigen3::Eigen)
-    find_package(Eigen3 3.3 REQUIRED CONFIG)
+    find_package(Eigen3 5 REQUIRED CONFIG)
 endif()
 
 option(G2O_USE_OPENMP "Build g2o with OpenMP support (experimental)" OFF)
