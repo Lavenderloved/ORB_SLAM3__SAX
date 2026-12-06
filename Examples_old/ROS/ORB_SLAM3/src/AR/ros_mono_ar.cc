@@ -28,7 +28,7 @@
 #include<opencv2/core/core.hpp>
 #include<opencv2/imgproc/imgproc.hpp>
 
-#include"../../../include/System.h"
+#include "System.h"
 
 #include"ViewerAR.h"
 
@@ -159,7 +159,7 @@ void ImageGrabber::GrabImage(const sensor_msgs::ImageConstPtr& msg)
         viewerAR.SetImagePose(imu,Tcw,state,vKeys,vMPs);
     else
     {
-        cv::cvtColor(imu,imu,CV_RGB2BGR);
+        cv::cvtColor(imu,imu,cv::COLOR_RGB2BGR);
         viewerAR.SetImagePose(imu,Tcw,state,vKeys,vMPs);
     }    
 }

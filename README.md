@@ -53,17 +53,20 @@ If you use ORB-SLAM3 in an academic work, please cite:
 # 2. Prerequisites
 We have tested the library in **Ubuntu 16.04** and **18.04**, but it should be easy to compile in other platforms. A powerful computer (e.g. i7) will ensure real-time performance and provide more stable and accurate results.
 
-## C++11 or C++0x Compiler
-We use the new thread and chrono functionalities of C++11.
+## Build tools
+CMake 3.24 or newer and a C++17 compiler are required.
 
 ## Pangolin
 We use [Pangolin](https://github.com/stevenlovegrove/Pangolin) for visualization and user interface. Dowload and install instructions can be found at: https://github.com/stevenlovegrove/Pangolin.
 
 ## OpenCV
-We use [OpenCV](http://opencv.org) to manipulate images and features. Dowload and install instructions can be found at: http://opencv.org. **Required at leat 3.0. Tested with OpenCV 3.2.0 and 4.4.0**.
+We use [OpenCV](http://opencv.org) to manipulate images and features. Dowload and install instructions can be found at: http://opencv.org. **OpenCV 4.4 or newer is required.**
 
 ## Eigen3
-Required by g2o (see below). Download and install instructions can be found at: http://eigen.tuxfamily.org. **Required at least 3.1.0**.
+ORB-SLAM3, g2o, and Sophus use the same Eigen3 package. **Eigen 3.3 or newer in the 3.x series is required.**
+
+## Boost and OpenSSL
+Install Boost.Serialization and OpenSSL (libcrypto), including their development headers.
 
 ## DBoW2 and g2o (Included in Thirdparty folder)
 We use modified versions of the [DBoW2](https://github.com/dorian3d/DBoW2) library to perform place recognition and [g2o](https://github.com/RainerKuemmerle/g2o) library to perform non-linear optimizations. Both modified libraries (which are BSD) are included in the *Thirdparty* folder.
@@ -86,14 +89,34 @@ Clone the repository:
 git clone https://github.com/UZ-SLAMLab/ORB_SLAM3.git ORB_SLAM3
 ```
 
-We provide a script `build.sh` to build the *Thirdparty* libraries and *ORB-SLAM3*. Please make sure you have installed all required dependencies (see section 2). Execute:
-```
-cd ORB_SLAM3
-chmod +x build.sh
-./build.sh
+From the repository root, configure and build with CMake:
+
+```sh
+cmake -S . -B build/Release -DCMAKE_BUILD_TYPE=Release
+cmake --build build/Release --parallel 4
 ```
 
-This will create **libORB_SLAM3.so**  at *lib* folder and the executables in *Examples* folder.
+The equivalent wrapper is `./build.sh`. It accepts `BUILD_TYPE`, `BUILD_DIR`,
+and `JOBS` as environment variables and forwards arguments to CMake Configure.
+If dependencies are outside CMake's default search paths, pass
+`-DCMAKE_PREFIX_PATH=/path/to/prefix` or the relevant package's `<Package>_DIR`.
+
+- `ORB_SLAM3_BUILD_EXAMPLES` defaults to `ON`.
+- `ORB_SLAM3_BUILD_OLD_EXAMPLES` defaults to `OFF` and enables legacy dataset examples.
+- `ORB_SLAM3_WITH_REALSENSE` defaults to `OFF`. Enable it to build RealSense
+  camera examples when either example set is enabled. This requires librealsense2.
+- `SOPHUS_BUILD_TESTS` and `SOPHUS_BUILD_EXAMPLES` default to `OFF`.
+
+Libraries are generated in the build tree, and example binaries are under
+`build/Release/Examples` or `build/Release/Examples_old` for the commands above.
+Makefile and Ninja generators export `compile_commands.json` to the build directory.
+Point clangd at that directory with `--compile-commands-dir=build/Release`.
+
+Before running an example, extract its vocabulary from the repository root:
+
+```sh
+tar -xf Vocabulary/ORBvoc.txt.tar.gz -C Vocabulary
+```
 
 # 4. Running ORB-SLAM3 with your camera
 
@@ -101,14 +124,14 @@ Directory `Examples` contains several demo programs and calibration files to run
 
 1. Calibrate your camera following `Calibration_Tutorial.pdf` and write your calibration file `your_camera.yaml`
 
-2. Modify one of the provided demos to suit your specific camera model, and build it
+2. Enable `ORB_SLAM3_WITH_REALSENSE` during configuration and build the demo for your camera.
 
 3. Connect the camera to your computer using USB3 or the appropriate interface
 
 4. Run ORB-SLAM3. For example, for our D435i camera, we would execute:
 
 ```
-./Examples/Stereo-Inertial/stereo_inertial_realsense_D435i Vocabulary/ORBvoc.txt ./Examples/Stereo-Inertial/RealSense_D435i.yaml
+./build/Release/Examples/Stereo-Inertial/stereo_inertial_realsense_D435i Vocabulary/ORBvoc.txt ./Examples/Stereo-Inertial/RealSense_D435i.yaml
 ```
 
 # 5. EuRoC Examples
@@ -154,58 +177,58 @@ Execute the following script to process sequences and compute the RMS ATE:
 # 7. ROS Examples
 
 ### Building the nodes for mono, mono-inertial, stereo, stereo-inertial and RGB-D
-Tested with ROS Melodic and ubuntu 18.04.
+These legacy nodes require a ROS 1 environment with rosbuild.
 
-1. Add the path including *Examples/ROS/ORB_SLAM3* to the ROS_PACKAGE_PATH environment variable. Open .bashrc file:
+1. Add the path including *Examples_old/ROS/ORB_SLAM3* to the ROS_PACKAGE_PATH environment variable. Open .bashrc file:
   ```
   gedit ~/.bashrc
   ```
 and add at the end the following line. Replace PATH by the folder where you cloned ORB_SLAM3:
 
   ```
-  export ROS_PACKAGE_PATH=${ROS_PACKAGE_PATH}:PATH/ORB_SLAM3/Examples/ROS
+  export ROS_PACKAGE_PATH=${ROS_PACKAGE_PATH}:PATH/ORB_SLAM3/Examples_old/ROS
   ```
   
-2. Execute `build_ros.sh` script:
+2. Configure and build the legacy ROS entry point:
 
   ```
-  chmod +x build_ros.sh
-  ./build_ros.sh
+  cmake -S Examples_old/ROS/ORB_SLAM3 -B build/ros
+  cmake --build build/ros --parallel 4
   ```
   
 ### Running Monocular Node
 For a monocular input from topic `/camera/image_raw` run node ORB_SLAM3/Mono. You will need to provide the vocabulary file and a settings file. See the monocular examples above.
 
   ```
-  rosrun ORB_SLAM3 Mono PATH_TO_VOCABULARY PATH_TO_SETTINGS_FILE
+  ./build/ros/bin/Mono PATH_TO_VOCABULARY PATH_TO_SETTINGS_FILE
   ```
 
 ### Running Monocular-Inertial Node
 For a monocular input from topic `/camera/image_raw` and an inertial input from topic `/imu`, run node ORB_SLAM3/Mono_Inertial. Setting the optional third argument to true will apply CLAHE equalization to images (Mainly for TUM-VI dataset).
 
   ```
-  rosrun ORB_SLAM3 Mono PATH_TO_VOCABULARY PATH_TO_SETTINGS_FILE [EQUALIZATION]	
+  ./build/ros/bin/Mono PATH_TO_VOCABULARY PATH_TO_SETTINGS_FILE [EQUALIZATION]
   ```
 
 ### Running Stereo Node
 For a stereo input from topic `/camera/left/image_raw` and `/camera/right/image_raw` run node ORB_SLAM3/Stereo. You will need to provide the vocabulary file and a settings file. For Pinhole camera model, if you **provide rectification matrices** (see Examples/Stereo/EuRoC.yaml example), the node will recitify the images online, **otherwise images must be pre-rectified**. For FishEye camera model, rectification is not required since system works with original images:
 
   ```
-  rosrun ORB_SLAM3 Stereo PATH_TO_VOCABULARY PATH_TO_SETTINGS_FILE ONLINE_RECTIFICATION
+  ./build/ros/bin/Stereo PATH_TO_VOCABULARY PATH_TO_SETTINGS_FILE ONLINE_RECTIFICATION
   ```
 
 ### Running Stereo-Inertial Node
 For a stereo input from topics `/camera/left/image_raw` and `/camera/right/image_raw`, and an inertial input from topic `/imu`, run node ORB_SLAM3/Stereo_Inertial. You will need to provide the vocabulary file and a settings file, including rectification matrices if required in a similar way to Stereo case:
 
   ```
-  rosrun ORB_SLAM3 Stereo_Inertial PATH_TO_VOCABULARY PATH_TO_SETTINGS_FILE ONLINE_RECTIFICATION [EQUALIZATION]	
+  ./build/ros/bin/Stereo_Inertial PATH_TO_VOCABULARY PATH_TO_SETTINGS_FILE ONLINE_RECTIFICATION [EQUALIZATION]
   ```
   
 ### Running RGB_D Node
 For an RGB-D input from topics `/camera/rgb/image_raw` and `/camera/depth_registered/image_raw`, run node ORB_SLAM3/RGBD. You will need to provide the vocabulary file and a settings file. See the RGB-D example above.
 
   ```
-  rosrun ORB_SLAM3 RGBD PATH_TO_VOCABULARY PATH_TO_SETTINGS_FILE
+  ./build/ros/bin/RGBD PATH_TO_VOCABULARY PATH_TO_SETTINGS_FILE
   ```
 
 **Running ROS example:** Download a rosbag (e.g. V1_02_medium.bag) from the EuRoC dataset (http://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets). Open 3 tabs on the terminal and run the following command at each tab for a Stereo-Inertial configuration:
@@ -214,7 +237,7 @@ For an RGB-D input from topics `/camera/rgb/image_raw` and `/camera/depth_regist
   ```
   
   ```
-  rosrun ORB_SLAM3 Stereo_Inertial Vocabulary/ORBvoc.txt Examples/Stereo-Inertial/EuRoC.yaml true
+  ./build/ros/bin/Stereo_Inertial Vocabulary/ORBvoc.txt Examples/Stereo-Inertial/EuRoC.yaml true
   ```
   
   ```

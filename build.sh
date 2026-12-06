@@ -1,40 +1,20 @@
-echo "Configuring and building Thirdparty/DBoW2 ..."
+#!/usr/bin/env bash
 
-cd Thirdparty/DBoW2
-mkdir build
-cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make -j
+set -euo pipefail
 
-cd ../../g2o
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "Configuring and building Thirdparty/g2o ..."
+BUILD_TYPE="${BUILD_TYPE:-Release}"
+BUILD_DIR="${BUILD_DIR:-${ROOT_DIR}/build/${BUILD_TYPE}}"
+JOBS="${JOBS:-4}"
 
-mkdir build
-cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make -j
+# Configure
+cmake -S "${ROOT_DIR}" \
+      -B "${BUILD_DIR}" \
+      -DCMAKE_BUILD_TYPE="${BUILD_TYPE}" \
+      "$@"
 
-cd ../../Sophus
-
-echo "Configuring and building Thirdparty/Sophus ..."
-
-mkdir build
-cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make -j
-
-cd ../../../
-
-echo "Uncompress vocabulary ..."
-
-cd Vocabulary
-tar -xf ORBvoc.txt.tar.gz
-cd ..
-
-echo "Configuring and building ORB_SLAM3 ..."
-
-mkdir build
-cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make -j4
+# Build
+cmake --build "${BUILD_DIR}" \
+      --config "${BUILD_TYPE}" \
+      --parallel "${JOBS}"

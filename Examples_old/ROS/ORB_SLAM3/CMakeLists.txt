@@ -1,63 +1,20 @@
-cmake_minimum_required(VERSION 2.4.6)
-include($ENV{ROS_ROOT}/core/rosbuild/rosbuild.cmake)
+cmake_minimum_required(VERSION 3.24)
+project(ORB_SLAM3 LANGUAGES C CXX)
 
+set(rosbuild_config "$ENV{ROS_ROOT}/core/rosbuild/rosbuild.cmake")
+if(NOT EXISTS "${rosbuild_config}")
+    message(FATAL_ERROR "Source a ROS 1 environment with rosbuild before configuring the legacy ROS nodes.")
+endif()
+
+set(ORB_SLAM3_BUILD_EXAMPLES OFF)
+set(ORB_SLAM3_BUILD_OLD_EXAMPLES OFF)
+find_package(OpenCV 4.4 REQUIRED CONFIG COMPONENTS calib3d highgui)
+find_package(Threads REQUIRED)
+add_subdirectory(../../.. orb_slam3 EXCLUDE_FROM_ALL)
+
+include("${rosbuild_config}")
 rosbuild_init()
-
-IF(NOT ROS_BUILD_TYPE)
-  SET(ROS_BUILD_TYPE Release)
-ENDIF()
-
-MESSAGE("Build type: " ${ROS_BUILD_TYPE})
-
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS}  -Wall  -O3 -march=native ")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall  -O3 -march=native")
-
-# Check C++11 or C++0x support
-include(CheckCXXCompilerFlag)
-CHECK_CXX_COMPILER_FLAG("-std=c++11" COMPILER_SUPPORTS_CXX11)
-CHECK_CXX_COMPILER_FLAG("-std=c++0x" COMPILER_SUPPORTS_CXX0X)
-if(COMPILER_SUPPORTS_CXX11)
-   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
-   add_definitions(-DCOMPILEDWITHC11)
-   message(STATUS "Using flag -std=c++11.")
-elseif(COMPILER_SUPPORTS_CXX0X)
-   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++0x")
-   add_definitions(-DCOMPILEDWITHC0X)
-   message(STATUS "Using flag -std=c++0x.")
-else()
-   message(FATAL_ERROR "The compiler ${CMAKE_CXX_COMPILER} has no C++11 support. Please use a different C++ compiler.")
-endif()
-
-LIST(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/../../../cmake_modules)
-
-find_package(OpenCV 3.0 QUIET)
-if(NOT OpenCV_FOUND)
-   find_package(OpenCV 2.4.3 QUIET)
-   if(NOT OpenCV_FOUND)
-      message(FATAL_ERROR "OpenCV > 2.4.3 not found.")
-   endif()
-endif()
-
-find_package(Eigen3 3.1.0 REQUIRED)
-find_package(Pangolin REQUIRED)
-
-include_directories(
-${PROJECT_SOURCE_DIR}
-${PROJECT_SOURCE_DIR}/../../../
-${PROJECT_SOURCE_DIR}/../../../include
-${PROJECT_SOURCE_DIR}/../../../include/CameraModels
-${Pangolin_INCLUDE_DIRS}
-)
-
-set(LIBS 
-${OpenCV_LIBS} 
-${EIGEN3_LIBS}
-${Pangolin_LIBRARIES}
-${PROJECT_SOURCE_DIR}/../../../Thirdparty/DBoW2/lib/libDBoW2.so
-${PROJECT_SOURCE_DIR}/../../../Thirdparty/g2o/lib/libg2o.so
-${PROJECT_SOURCE_DIR}/../../../lib/libORB_SLAM3.so
--lboost_system
-)
+set(EXECUTABLE_OUTPUT_PATH "${CMAKE_CURRENT_BINARY_DIR}/bin")
 
 # Node for monocular camera
 rosbuild_add_executable(Mono
@@ -65,7 +22,7 @@ src/ros_mono.cc
 )
 
 target_link_libraries(Mono
-${LIBS}
+ORB_SLAM3
 )
 
 # Node for monocular camera (Augmented Reality Demo)
@@ -76,7 +33,7 @@ src/AR/ViewerAR.cc
 )
 
 target_link_libraries(MonoAR
-${LIBS}
+ORB_SLAM3 opencv_highgui
 )
 
 # Node for stereo camera
@@ -85,7 +42,7 @@ src/ros_stereo.cc
 )
 
 target_link_libraries(Stereo
-${LIBS}
+ORB_SLAM3 opencv_calib3d
 )
 
 # Node for RGB-D camera
@@ -94,7 +51,7 @@ src/ros_rgbd.cc
 )
 
 target_link_libraries(RGBD
-${LIBS}
+ORB_SLAM3
 )
 
 # Node for monocular-inertial camera
@@ -103,7 +60,7 @@ src/ros_mono_inertial.cc
 )
 
 target_link_libraries(Mono_Inertial
-${LIBS}
+ORB_SLAM3 Threads::Threads
 )
 
 # Node for stereo-inertial camera
@@ -112,5 +69,5 @@ src/ros_stereo_inertial.cc
 )
 
 target_link_libraries(Stereo_Inertial
-${LIBS}
+ORB_SLAM3 opencv_calib3d Threads::Threads
 )
