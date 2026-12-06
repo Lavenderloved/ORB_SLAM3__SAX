@@ -25,7 +25,6 @@
 
 #ifdef WIN32
 #include <sys/timeb.h>
-#define sprintf sprintf_s
 #else
 #include <sys/time.h>
 #endif
@@ -96,7 +95,7 @@ double Timestamp::getFloatTime() const {
 
 string Timestamp::getStringTime() const {
 	char buf[32];
-	sprintf(buf, "%.6lf", this->getFloatTime());
+	std::snprintf(buf, sizeof(buf), "%.6f", this->getFloatTime());
 	return string(buf);
 }
 

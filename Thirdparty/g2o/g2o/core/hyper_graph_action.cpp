@@ -254,14 +254,16 @@ namespace g2o {
   {
     for (HyperGraph::VertexIDMap::iterator it=graph->vertices().begin(); 
         it!=graph->vertices().end(); ++it){
-      if ( typeName.empty() || typeid(*it->second).name()==typeName){
-        (*action)(it->second, params);
+      auto* vertex = it->second;
+      if (typeName.empty() || typeid(*vertex).name() == typeName){
+        (*action)(vertex, params);
       }
     }
     for (HyperGraph::EdgeSet::iterator it=graph->edges().begin(); 
         it!=graph->edges().end(); ++it){
-      if ( typeName.empty() || typeid(**it).name()==typeName)
-        (*action)(*it, params);
+      auto* edge = *it;
+      if (typeName.empty() || typeid(*edge).name() == typeName)
+        (*action)(edge, params);
     }
   }
 

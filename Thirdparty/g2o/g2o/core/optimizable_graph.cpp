@@ -178,9 +178,11 @@ namespace g2o {
     //cerr << __PRETTY_FUNCTION__ << ": encountered " << _parameters.size() << " parameters" << endl;
     for (size_t i=0; i<_parameters.size(); i++){
       int index = _parameterIds[i];
-      *_parameters[i] = graph()->parameter(index);
-      if (typeid(**_parameters[i]).name()!=_parameterTypes[i]){
-        cerr << __PRETTY_FUNCTION__ << ": FATAL, parameter type mismatch - encountered " << typeid(**_parameters[i]).name() << "; should be " << _parameterTypes[i] << endl;
+      Parameter* parameter = graph()->parameter(index);
+      *_parameters[i] = parameter;
+      const char* typeName = typeid(*parameter).name();
+      if (typeName != _parameterTypes[i]){
+        cerr << __PRETTY_FUNCTION__ << ": FATAL, parameter type mismatch - encountered " << typeName << "; should be " << _parameterTypes[i] << endl;
       }
       if (!*_parameters[i]) {
         cerr << __PRETTY_FUNCTION__ << ": FATAL, *_parameters[i] == 0" << endl;
