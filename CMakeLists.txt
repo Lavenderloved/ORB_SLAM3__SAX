@@ -29,6 +29,7 @@ function(add_bundled_pangolin)
     set(BUILD_SHARED_LIBS ON)
     set(BUILD_PANGOLIN_PYTHON OFF)
     set(BUILD_PANGOLIN_FFMPEG OFF)
+    set(BUILD_PANGOLIN_LIBRAW OFF)
     add_subdirectory(Thirdparty/Pangolin EXCLUDE_FROM_ALL)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
         # Pangolin v0.9.6 ignores a nodiscard result in its video output driver.
