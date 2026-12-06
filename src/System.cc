@@ -23,7 +23,9 @@
 #include <thread>
 #include <pangolin/pangolin.h>
 #include <iomanip>
-#include <openssl/md5.h>
+#include <cstdio>
+#include <memory>
+#include <openssl/evp.h>
 #include <boost/serialization/base_object.hpp>
 #include <boost/serialization/string.hpp>
 #include <boost/archive/text_iarchive.hpp>
@@ -1351,10 +1353,10 @@ bool System::isLost()
         return false;
     else
     {
-        if ((mpTracker->mState==Tracking::LOST)) //||(mpTracker->mState==Tracking::RECENTLY_LOST))
-            return true;
-        else
-            return false;
+      if (mpTracker->mState == Tracking::LOST)  //|| (mpTracker->mState == Tracking::RECENTLY_LOST))
+        return true;
+      else
+        return false;
     }
 }
 
@@ -1509,8 +1511,6 @@ string System::CalculateCheckSum(string filename, int type)
 {
     string checksum = "";
 
-    unsigned char c[MD5_DIGEST_LENGTH];
-
     std::ios_base::openmode flags = std::ios::in;
     if(type == BINARY_FILE) // Binary file
         flags = std::ios::in | std::ios::binary;
@@ -1522,24 +1522,36 @@ string System::CalculateCheckSum(string filename, int type)
         return checksum;
     }
 
-    MD5_CTX md5Context;
-    char buffer[1024];
-
-    MD5_Init (&md5Context);
-    while ( int count = f.readsome(buffer, sizeof(buffer)))
+    std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> context(EVP_MD_CTX_new(), EVP_MD_CTX_free);
+    if (!context || EVP_DigestInit_ex(context.get(), EVP_md5(), nullptr) != 1)
     {
-        MD5_Update(&md5Context, buffer, count);
+        cerr << "[E] Unable to initialize MD5 for " << filename << endl;
+        return checksum;
     }
 
-    f.close();
-
-    MD5_Final(c, &md5Context );
-
-    for(int i = 0; i < MD5_DIGEST_LENGTH; i++)
+    char buffer[1024];
+    while (const auto count = f.readsome(buffer, sizeof(buffer)))
     {
-        char aux[10];
-        sprintf(aux,"%02x", c[i]);
-        checksum = checksum + aux;
+        if (EVP_DigestUpdate(context.get(), buffer, count) != 1)
+        {
+            cerr << "[E] Unable to update MD5 for " << filename << endl;
+            return checksum;
+        }
+    }
+
+    unsigned char digest[EVP_MAX_MD_SIZE];
+    unsigned int digestLength = 0;
+    if (EVP_DigestFinal_ex(context.get(), digest, &digestLength) != 1)
+    {
+        cerr << "[E] Unable to finalize MD5 for " << filename << endl;
+        return checksum;
+    }
+
+    for (unsigned int i = 0; i < digestLength; ++i)
+    {
+        char hex[3];
+        std::snprintf(hex, sizeof(hex), "%02x", static_cast<unsigned int>(digest[i]));
+        checksum += hex;
     }
 
     return checksum;
